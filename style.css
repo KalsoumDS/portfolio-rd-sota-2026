@@ -1330,6 +1330,33 @@ button { font-family: inherit; cursor: pointer; background: none; border: none; 
   display: flex;
   gap: 16px;
   margin-bottom: 12px;
+  align-items: flex-start;
+}
+
+.case-score {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft);
+  border-radius: 999px;
+  padding: 4px 12px;
+  align-self: flex-start;
+}
+
+.case-card:nth-child(even) .case-score {
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
+  border-color: var(--accent-2-soft);
+}
+
+.case-card:nth-child(3n) .case-score {
+  color: var(--accent-3);
+  background: color-mix(in srgb, var(--accent-3) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent-3) 22%, transparent);
 }
 
 .case-num {
@@ -1561,7 +1588,35 @@ button { font-family: inherit; cursor: pointer; background: none; border: none; 
 .streamlit-card-footer {
   padding: 14px 24px;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.proj-score {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.streamlit-gh-link {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s, gap 0.2s;
+}
+
+.streamlit-gh-link:hover {
+  color: var(--accent);
+  gap: 9px;
 }
 
 .streamlit-open-btn {
@@ -1982,6 +2037,47 @@ button { font-family: inherit; cursor: pointer; background: none; border: none; 
 
 .tl-org { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
 .tl-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+.tl-bullets {
+  list-style: none;
+  margin: 10px 0 12px;
+  padding: 0;
+}
+
+.tl-bullets li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.tl-bullets li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tl-tags span {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
 
 /* ── Contact ── */
 .contact-section {
