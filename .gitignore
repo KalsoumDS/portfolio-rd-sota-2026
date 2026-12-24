@@ -7,3 +7,12 @@ __pycache__/
 .pytest_cache/
 .vercel
 .env*
+.DS_Store
+.trae-html-share-packages/
+scratch/
+*.mjs
+_check_v4.py
+test_opt.*
+app_*.png
+rag_demo.png
+finsight_live.png

@@ -286,12 +286,20 @@ class TelemetryDataPipeline:
             
             max_length = max(len(arr) for arr in data['sensors'].values()) if data['sensors'] else 0
             
+            # Padding : forward-fill avec la dernière valeur valide
+            # (un 0.0 créerait des anomalies artificielles en fin de série)
+            last_values = {name: (data['sensors'][name][-1] if data['sensors'][name] else 0.0)
+                           for name in sensor_names}
             for i in range(max_length):
                 row = []
                 for name in sensor_names:
                     arr = data['sensors'][name]
-                    val = arr[i] if i < len(arr) else 0.0
-                    row.append(float(val) if isinstance(val, (int, float)) else 0.0)
+                    if i < len(arr):
+                        val = arr[i]
+                        row.append(float(val) if isinstance(val, (int, float)) else float(last_values[name]))
+                        last_values[name] = row[-1]
+                    else:
+                        row.append(float(last_values[name]))
                 sensor_matrix.append(row)
             
             if len(sensor_matrix) < self.MIN_DATA_POINTS:
@@ -331,8 +339,10 @@ class TelemetryDataPipeline:
         Returns:
             Dictionnaire contenant sensor_names, timestamps, sensor_matrix, ground_truth
         """
-        np.random.seed(seed)
-        
+        # Seed dérivée du scénario pour des données différentes par équipement
+        # (déterministe mais non identique entre pump/motor/compressor)
+        np.random.seed(seed + sum(ord(c) for c in scenario_id))
+
         scenario = self.equipment_scenarios.get(scenario_id, self.equipment_scenarios['pump'])
         sensor_names = scenario['sensor_names']
         base_values = scenario['base_values']

@@ -159,13 +159,19 @@ const T = {
     'proj.p5.title': 'Maladies Cardiovasculaires',
     'proj.p5.desc': 'Modélisation prédictive des risques cardiaques et classification multi-paramètres cliniques.',
     'proj.p5.cat': 'HealthTech',
+    'proj.f.all': 'Tous',
+    'proj.f.fintech': 'FinTech / Quant',
+    'proj.f.automl': 'AutoML / IA',
+    'proj.f.nlp': 'NLP / GenAI',
+    'proj.f.iot': 'Industrie 4.0',
+    'proj.f.health': 'HealthTech',
     'journey.tag': 'Parcours',
     'journey.title': 'Expérience & formation',
     'journey.experience': 'Expérience',
     'journey.formation': 'Formation',
     'journey.present': 'présent',
     'journey.sonaged.date': 'Nov 2026 — En cours',
-    'journey.sonaged': 'Data Scientist',
+    'journey.sonaged': 'Analyste BI',
     'journey.sonaged.org': 'SONAGED SA — Dakar',
     'journey.sonaged.desc': 'Construction de dashboards et d\'indicateurs de pilotage, analyse et structuration des données.',
     'journey.aba.date': 'Fév 2026 — Juil 2026',
@@ -369,13 +375,19 @@ const T = {
     'proj.p5.title': 'Cardiovascular Prediction',
     'proj.p5.desc': 'Predictive modeling of cardiac risks and multi-parameter clinical feature classification.',
     'proj.p5.cat': 'HealthTech',
+    'proj.f.all': 'All',
+    'proj.f.fintech': 'FinTech',
+    'proj.f.automl': 'AutoML',
+    'proj.f.nlp': 'NLP / GenAI',
+    'proj.f.iot': 'IoT / Industry 4.0',
+    'proj.f.health': 'HealthTech',
     'journey.tag': 'Journey',
     'journey.title': 'Experience & education',
     'journey.experience': 'Experience',
     'journey.formation': 'Education',
     'journey.present': 'present',
     'journey.sonaged.date': 'Nov 2026 — Ongoing',
-    'journey.sonaged': 'Data Scientist',
+    'journey.sonaged': 'BI Analyst',
     'journey.sonaged.org': 'SONAGED SA — Dakar',
     'journey.sonaged.desc': 'Dashboard and KPI development, data analysis and structuring.',
     'journey.aba.date': 'Feb 2026 — Jul 2026',
@@ -526,6 +538,19 @@ hamburger.addEventListener('click', () => {
 });
 overlay.addEventListener('click', closeMenu);
 document.querySelectorAll('.drawer-link').forEach(link => link.addEventListener('click', closeMenu));
+
+/* ── Project category filters ── */
+document.querySelectorAll('.proj-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.proj-filter').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const cat = btn.dataset.filter;
+    document.querySelectorAll('.streamlit-card[data-cat]').forEach(card => {
+      const show = cat === 'all' || card.dataset.cat === cat;
+      card.classList.toggle('is-filtered-out', !show);
+    });
+  });
+});
 
 const revObs = new IntersectionObserver(entries => {
   entries.forEach(entry => {

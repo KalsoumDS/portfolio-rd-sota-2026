@@ -508,7 +508,7 @@ def main():
         }
         
         .main {
-            background-color: #f8f9fa;
+            background-color: #f7f1e6;
         }
         
         /* Card Container */
@@ -517,7 +517,7 @@ def main():
             padding: 1.5rem;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            border: 1px solid #e9ecef;
+            border: 1px solid #e2d5bd;
             margin-bottom: 1rem;
         }
         
@@ -533,7 +533,7 @@ def main():
         .stTabs [data-baseweb="tab"] {
             height: 50px;
             white-space: pre-wrap;
-            background-color: #f8f9fa;
+            background-color: #f7f1e6;
             border-radius: 4px 4px 0px 0px;
             gap: 1px;
             padding-top: 10px;
@@ -542,33 +542,33 @@ def main():
         
         .stTabs [aria-selected="true"] {
             background-color: #ffffff;
-            border-bottom: 2px solid #ff4b4b;
+            border-bottom: 2px solid #9a7b4f;
         }
         
         .stApp {
-            background-color: #ffffff !important;
-            color: #000000 !important;
+            background-color: #f7f1e6 !important;
+            color: #2a1f11 !important;
         }
         [data-testid="stAppViewContainer"] {
-            background-color: #ffffff !important;
+            background-color: #f7f1e6 !important;
         }
         [data-testid="stSidebar"] {
-            background-color: #f5f5f5 !important;
+            background-color: #ece4d2 !important;
         }
         .stMarkdown, .stText, .stTitle, .stHeader {
-            color: #000000 !important;
+            color: #2a1f11 !important;
         }
         .stButton>button {
-            background-color: #e0e0e0;
-            color: #000000;
+            background-color: #e8dcc4;
+            color: #2a1f11;
         }
         .stTextInput>div>div>input, .stNumberInput>div>div>input {
-            background-color: #f0f0f0;
-            color: #000000;
+            background-color: #fbf6ea;
+            color: #2a1f11;
         }
         .stSelectbox>div>div>select {
-            background-color: #f0f0f0;
-            color: #000000;
+            background-color: #fbf6ea;
+            color: #2a1f11;
         }
         </style>
         """, unsafe_allow_html=True)
@@ -616,7 +616,7 @@ def main():
         
         .stTabs [aria-selected="true"] {
             background-color: #3d3d3d;
-            border-bottom: 2px solid #ff4b4b;
+            border-bottom: 2px solid #9a7b4f;
         }
         
         .stApp {
@@ -649,7 +649,7 @@ def main():
     
     # Professional header with branding
     st.markdown("""
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%); border-radius: 10px; margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(90deg, #1c1810 0%, #2e2517 100%); border-radius: 10px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center;">
             <span style="font-size: 40px; margin-right: 15px;">👤</span>
             <div>
@@ -812,7 +812,7 @@ def main():
     # Professional Footer
     st.markdown("---")
     st.markdown("""
-    <div style="text-align: center; padding: 20px; background-color: #f8f9fa; border-radius: 8px; margin-top: 30px;">
+    <div style="text-align: center; padding: 20px; background-color: #fbf6ea; border-radius: 8px; margin-top: 30px;">
         <p style="margin: 0; color: #495057; font-size: 0.9rem;">
             <b>Facial Recognition Biometric System</b> • ISO 19795 Compliant • v2.0
         </p>

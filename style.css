@@ -1459,6 +1459,44 @@ button { font-family: inherit; cursor: pointer; background: none; border: none; 
 }
 
 /* ── Streamlit Live Demos ── */
+.proj-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 0 auto clamp(28px, 4vw, 44px);
+  max-width: 900px;
+}
+
+.proj-filter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted, var(--text));
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.proj-filter:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.proj-filter.is-active {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: #fff;
+}
+
+.streamlit-card.is-filtered-out {
+  display: none;
+}
+
 .streamlit-demos-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

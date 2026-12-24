@@ -303,10 +303,11 @@ def render_metrics_grid(metrics: Dict) -> None:
         st.caption("💡 Temps de vie restant avec intervalles garantis")
     
     with c3:
+        lead_display = f"{xai.lead_time_minutes:.0f} min" if xai.has_ground_truth else "N/A"
         st.metric(
             "Temps d'Avance Alerte",
-            f"{xai.lead_time_minutes:.0f} min",
-            "Anticipation rupture"
+            lead_display,
+            "Anticipation rupture" if xai.has_ground_truth else "Ground-truth requis"
         )
         st.caption("💡 Temps d'avance de détection avant rupture")
     
@@ -438,37 +439,41 @@ def render_elbo_chart(elbo_losses: List[float], anomaly_threshold: float, plotly
 def render_confusion_matrix(xai_metrics) -> None:
     """
     Affiche les métriques de performance et matrice de confusion.
-    
+
     ÉTAPE 5c : Performance du modèle vs Ground-Truth
     - Précision : proportion d'anomalies détectées correctement
     - Rappel : proportion d'anomalies réelles détectées
     - F1-Score : moyenne harmonique de précision et rappel
     - Matrice de confusion : TP, FP, FN
-    
+
     Args:
         xai_metrics: Métriques XAI calculées
     """
     st.subheader("📊 ÉTAPE 5c - Performance vs Ground-Truth")
-    
+
+    if not xai_metrics.has_ground_truth:
+        st.info("Aucune vérité terrain disponible pour ce jeu de données — les métriques de performance ne peuvent pas être évaluées.")
+        return
+
     col1, col2, col3 = st.columns(3)
-    
+
     with col1:
         st.metric("Précision", f"{xai_metrics.precision_pct:.1f}%")
         st.caption("💡 TP / (TP + FP)")
-    
+
     with col2:
         st.metric("Rappel", f"{xai_metrics.recall_pct:.1f}%")
         st.caption("💡 TP / (TP + FN)")
-    
+
     with col3:
         st.metric("F1-Score", f"{xai_metrics.f1_pct:.1f}%")
         st.caption("💡 2 * (Précision * Rappel) / (Précision + Rappel)")
-    
+
     st.info(
         f"Matrice de confusion : TP={xai_metrics.confusion['tp']} · "
         f"FP={xai_metrics.confusion['fp']} · FN={xai_metrics.confusion['fn']}"
     )
-    
+
     st.markdown("**Explication :**")
     st.info(
         f"- **Précision ({xai_metrics.precision_pct:.1f}%)** : {xai_metrics.confusion['tp']} anomalies détectées sur {xai_metrics.confusion['tp'] + xai_metrics.confusion['fp']} alertes\n"
@@ -537,7 +542,7 @@ def main():
         }
         
         .main {
-            background-color: #f8f9fa;
+            background-color: #f7f1e6;
         }
         
         /* Card Container */
@@ -546,7 +551,7 @@ def main():
             padding: 1.5rem;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            border: 1px solid #e9ecef;
+            border: 1px solid #e2d5bd;
             margin-bottom: 1rem;
         }
         
@@ -562,7 +567,7 @@ def main():
         .stTabs [data-baseweb="tab"] {
             height: 50px;
             white-space: pre-wrap;
-            background-color: #f8f9fa;
+            background-color: #f7f1e6;
             border-radius: 4px 4px 0px 0px;
             gap: 1px;
             padding-top: 10px;
@@ -571,33 +576,33 @@ def main():
         
         .stTabs [aria-selected="true"] {
             background-color: #ffffff;
-            border-bottom: 2px solid #ff4b4b;
+            border-bottom: 2px solid #9a7b4f;
         }
         
         .stApp {
-            background-color: #ffffff !important;
-            color: #000000 !important;
+            background-color: #f7f1e6 !important;
+            color: #2a1f11 !important;
         }
         [data-testid="stAppViewContainer"] {
-            background-color: #ffffff !important;
+            background-color: #f7f1e6 !important;
         }
         [data-testid="stSidebar"] {
-            background-color: #f5f5f5 !important;
+            background-color: #ece4d2 !important;
         }
         .stMarkdown, .stText, .stTitle, .stHeader {
-            color: #000000 !important;
+            color: #2a1f11 !important;
         }
         .stButton>button {
-            background-color: #e0e0e0;
-            color: #000000;
+            background-color: #e8dcc4;
+            color: #2a1f11;
         }
         .stTextInput>div>div>input, .stNumberInput>div>div>input {
-            background-color: #f0f0f0;
-            color: #000000;
+            background-color: #fbf6ea;
+            color: #2a1f11;
         }
         .stSelectbox>div>div>select {
-            background-color: #f0f0f0;
-            color: #000000;
+            background-color: #fbf6ea;
+            color: #2a1f11;
         }
         </style>
         """, unsafe_allow_html=True)
@@ -645,7 +650,7 @@ def main():
         
         .stTabs [aria-selected="true"] {
             background-color: #3d3d3d;
-            border-bottom: 2px solid #ff4b4b;
+            border-bottom: 2px solid #9a7b4f;
         }
         
         .stApp {
@@ -678,7 +683,7 @@ def main():
     
     # Professional header with branding
     st.markdown("""
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%); border-radius: 10px; margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(90deg, #1c1810 0%, #2e2517 100%); border-radius: 10px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center;">
             <span style="font-size: 40px; margin-right: 15px;">⚙️</span>
             <div>
@@ -775,7 +780,7 @@ def main():
     
     # Calculer l'index de santé et la confiance
     health_index = all_metrics['rul'].current_health_index
-    confidence = 88.52  # Basé sur la performance du modèle CardioSense
+    confidence = params['confidence'] * 100
     
     # Afficher la jauge de santé principale
     col1, col2 = st.columns([1, 2])
@@ -843,19 +848,27 @@ def main():
     # Résumé final
     st.markdown("---")
     st.subheader(t['summary'])
+    if all_metrics['xai_metrics'].has_ground_truth:
+        perf_summary = (
+            f"Précision {all_metrics['xai_metrics'].precision_pct:.1f}% | "
+            f"Rappel {all_metrics['xai_metrics'].recall_pct:.1f}% | "
+            f"F1 {all_metrics['xai_metrics'].f1_pct:.1f}%"
+        )
+    else:
+        perf_summary = "non évaluable (pas de ground-truth)"
     st.info(
         f"**Équipement** : {telemetry_data['scenario']['name']}\n"
         f"**Capteurs** : {', '.join(telemetry_data['sensor_names'])}\n"
         f"**Index de santé** : {all_metrics['rul'].current_health_index:.0f}%\n"
         f"**RUL** : {all_metrics['rul'].estimated_rul_minutes:.0f} min [{all_metrics['rul'].conformal_bounds['lower_minutes']:.0f}m, {all_metrics['rul'].conformal_bounds['upper_minutes']:.0f}m]\n"
-        f"**Performance** : Précision {all_metrics['xai_metrics'].precision_pct:.1f}% | Rappel {all_metrics['xai_metrics'].recall_pct:.1f}% | F1 {all_metrics['xai_metrics'].f1_pct:.1f}%\n"
+        f"**Performance** : {perf_summary}\n"
         f"**Cause racine** : {all_metrics['root_cause'].fault_title} ({all_metrics['root_cause'].dominant_sensor})"
     )
     
     # Professional Footer
     st.markdown("---")
     st.markdown("""
-    <div style="text-align: center; padding: 20px; background-color: #f8f9fa; border-radius: 8px; margin-top: 30px;">
+    <div style="text-align: center; padding: 20px; background-color: #fbf6ea; border-radius: 8px; margin-top: 30px;">
         <p style="margin: 0; color: #495057; font-size: 0.9rem;">
             <b>Industrial IoT Predictive Maintenance</b> • ISO 13374 Compliant • v2.0
         </p>

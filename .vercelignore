@@ -5,14 +5,14 @@ dist
 .trae
 .log
 .figma
-ChatAutoML-Bot-Streamlit-main/
-finsight/
-industrial-anomaly-detection/
-rag-document-intelligence/
-Industrial-Anomaly-Detection/
-RAG-Document-Intelligence/
-github-profile/
-fixes/
+/ChatAutoML-Bot-Streamlit-main/
+/finsight/
+/industrial-anomaly-detection/
+/rag-document-intelligence/
+/Industrial-Anomaly-Detection/
+/RAG-Document-Intelligence/
+/github-profile/
+/fixes/
 *.pdf
 server.log
 .vscode/
@@ -20,3 +20,12 @@ server.log
 **/.venv/
 __pycache__/
 *.pyc
+
+# Assets non utilisés par le site (poids mort)
+/assets/banner.jpg
+/assets/hero_data_illustration.png
+/assets/profile.jpg
+/assets/portfolio-preview.png
+/rag_demo.png
+/finsight_live.png
+/app_*.png

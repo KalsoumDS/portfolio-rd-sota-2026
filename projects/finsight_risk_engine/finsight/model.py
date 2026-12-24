@@ -241,21 +241,23 @@ class QuantitativeRiskModel:
             
             # Paramètres de la copule t-Student
             df = 5  # Degrés de liberté pour queues épaisses
-            
-            # Simulation Monte Carlo
+
+            # Matrice de corrélation empirique (calculée une seule fois)
+            corr = np.corrcoef(returns_matrix.T)
+            L = np.linalg.cholesky(corr + np.eye(N) * 1e-6)
+
+            # Simulation Monte Carlo (RNG seedé pour reproductibilité)
+            rng = np.random.default_rng(42)
             simulated_returns = np.zeros(n_simulations)
-            
+            vol = np.std(portfolio_returns)
+
             for i in range(n_simulations):
                 # Génération de variables t-Student corrélées
-                z = np.random.standard_t(df, N)
-                # Utiliser la matrice de corrélation empirique
-                corr = np.corrcoef(returns_matrix.T)
-                L = np.linalg.cholesky(corr + np.eye(N) * 1e-6)
+                z = rng.standard_t(df, N)
                 z_corr = L @ z
-                
-                # Scaling par volatilité historique
-                vol = np.std(portfolio_returns)
-                sim_return = np.mean(weights) * 0 + vol * np.mean(z_corr)
+
+                # Scaling par volatilité historique du portefeuille
+                sim_return = vol * np.dot(weights, z_corr)
                 simulated_returns[i] = sim_return
             
             sorted_sim = np.sort(simulated_returns)

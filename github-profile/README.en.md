@@ -12,7 +12,6 @@
 
 <!-- CONTACT BADGES -->
 [![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Now-bda178?style=for-the-badge&logo=vercel&logoColor=white)](https://portfolio-oumou-kaltoum.vercel.app)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/oumou-kaltoum-sall)
 [![Email](https://img.shields.io/badge/Email-Contact-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:oumoukaltoumsall@gmail.com)
 
 <br/>

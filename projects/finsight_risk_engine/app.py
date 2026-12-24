@@ -155,6 +155,18 @@ def render_sidebar() -> Dict[str, any]:
         value=3,
         step=1
     )
+
+    # Section Valeur notionnelle
+    st.sidebar.markdown("**💰 Valeur notionnelle**")
+    st.sidebar.info("Montant du portefeuille analysé")
+    notional = st.sidebar.number_input(
+        "Valeur notionnelle ($)",
+        min_value=1000.0,
+        max_value=100000000.0,
+        value=100000.0,
+        step=10000.0,
+        help="Valeur totale du portefeuille en dollars"
+    )
     
     # Section Niveau de confiance
     st.sidebar.markdown("**🎯 Niveau de confiance**")
@@ -168,8 +180,6 @@ def render_sidebar() -> Dict[str, any]:
     
     # Section Type de modèle
     st.sidebar.markdown("**🧮 Type de modèle**")
-    st.sidebar.info("Modèle de calcul de risque")
-    st.sidebar.markdown("**Modèle de Risque**")
     st.sidebar.info("Méthode mathématique pour calculer VaR")
     model_type = st.sidebar.selectbox(
         "Modèle de Risque",
@@ -192,11 +202,10 @@ def render_sidebar() -> Dict[str, any]:
     )
     
     return {
-        'tickers': tickers_input,
+        'tickers': tickers,
         'notional': notional,
         'horizon_years': horizon_years,
         'confidence': confidence,
-        'scenario': scenario,
         'model_type': model_type,
         'csv_upload': csv_upload,
         'lang': lang,
@@ -293,26 +302,26 @@ def render_metrics_grid(metrics: Dict, garch: GARCHModel, backtest: BacktestResu
         backtest: Résultats du backtest
     """
     st.subheader("📊 ÉTAPE 4 - Résultats Principaux")
-    
-    selected_var = metrics.get('cornish_fisher', metrics.get('gaussian'))
+
+    selected_var = metrics['selected_var']
     
     c1, c2, c3, c4 = st.columns(4)
     
     with c1:
         st.metric(
             f"VaR 1J ({int(metrics['confidence']*100)}%)",
-            f"{selected_var.var_pct*100:.2f}%",
+            f"{abs(selected_var.var_pct)*100:.2f}%",
             f"${selected_var.var_amount:,.0f}"
         )
-        st.caption("💡 Perte maximale probable à {int(metrics['confidence']*100)}% de confiance")
+        st.caption(f"💡 Perte maximale probable à {int(metrics['confidence']*100)}% de confiance")
     
     with c2:
         st.metric(
             "Expected Shortfall (CVaR)",
-            f"{selected_var.cvar_pct*100:.2f}%",
+            f"{abs(selected_var.cvar_pct)*100:.2f}%",
             f"${selected_var.cvar_amount:,.0f}"
         )
-        st.caption("💡 Perte moyenne dans les pires {int((1-metrics['confidence'])*100)}% de scénarios")
+        st.caption(f"💡 Perte moyenne dans les pires {int((1-metrics['confidence'])*100)}% de scénarios")
     
     with c3:
         st.metric(
@@ -358,14 +367,14 @@ def render_distribution_chart(returns: np.ndarray, var_pct: float, cvar_pct: flo
     ))
     
     fig.add_vline(
-        x=-var_pct * 100,
+        x=var_pct * 100,
         line_dash="dash",
         line_color="#e8b14b",
         annotation_text=f"VaR {int(confidence*100)}%"
     )
-    
+
     fig.add_vline(
-        x=-cvar_pct * 100,
+        x=cvar_pct * 100,
         line_color="#c97b5a",
         annotation_text="CVaR (Expected Shortfall)"
     )
@@ -493,7 +502,7 @@ def main():
         }
         
         .main {
-            background-color: #f8f9fa;
+            background-color: #f7f1e6;
         }
         
         /* Card Container */
@@ -502,7 +511,7 @@ def main():
             padding: 1.5rem;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            border: 1px solid #e9ecef;
+            border: 1px solid #e2d5bd;
             margin-bottom: 1rem;
         }
         
@@ -518,7 +527,7 @@ def main():
         .stTabs [data-baseweb="tab"] {
             height: 50px;
             white-space: pre-wrap;
-            background-color: #f8f9fa;
+            background-color: #f7f1e6;
             border-radius: 4px 4px 0px 0px;
             gap: 1px;
             padding-top: 10px;
@@ -527,33 +536,33 @@ def main():
         
         .stTabs [aria-selected="true"] {
             background-color: #ffffff;
-            border-bottom: 2px solid #ff4b4b;
+            border-bottom: 2px solid #9a7b4f;
         }
         
         .stApp {
-            background-color: #ffffff !important;
-            color: #000000 !important;
+            background-color: #f7f1e6 !important;
+            color: #2a1f11 !important;
         }
         [data-testid="stAppViewContainer"] {
-            background-color: #ffffff !important;
+            background-color: #f7f1e6 !important;
         }
         [data-testid="stSidebar"] {
-            background-color: #f5f5f5 !important;
+            background-color: #ece4d2 !important;
         }
         .stMarkdown, .stText, .stTitle, .stHeader {
-            color: #000000 !important;
+            color: #2a1f11 !important;
         }
         .stButton>button {
-            background-color: #e0e0e0;
-            color: #000000;
+            background-color: #e8dcc4;
+            color: #2a1f11;
         }
         .stTextInput>div>div>input, .stNumberInput>div>div>input {
-            background-color: #f0f0f0;
-            color: #000000;
+            background-color: #fbf6ea;
+            color: #2a1f11;
         }
         .stSelectbox>div>div>select {
-            background-color: #f0f0f0;
-            color: #000000;
+            background-color: #fbf6ea;
+            color: #2a1f11;
         }
         </style>
         """, unsafe_allow_html=True)
@@ -601,7 +610,7 @@ def main():
         
         .stTabs [aria-selected="true"] {
             background-color: #3d3d3d;
-            border-bottom: 2px solid #ff4b4b;
+            border-bottom: 2px solid #9a7b4f;
         }
         
         .stApp {
@@ -634,7 +643,7 @@ def main():
     
     # Professional header with branding
     st.markdown("""
-    <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%); border-radius: 10px; margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(90deg, #1c1810 0%, #2e2517 100%); border-radius: 10px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center;">
             <span style="font-size: 40px; margin-right: 15px;">📈</span>
             <div>
@@ -737,6 +746,7 @@ def main():
                 st.caption("💡 Méthode Cornish-Fisher : capture les queues épaisses (asymétrie, kurtosis)")
             
             all_metrics['selected'] = selected_var
+            all_metrics['selected_var'] = selected_var
             all_metrics['confidence'] = params['confidence']
             
             st.success("✅ Métriques de risque calculées avec succès")
@@ -750,9 +760,9 @@ def main():
     st.markdown("---")
     st.subheader(t['step4'])
     
-    # Calculer un score de risque global (0-100)
-    risk_score = min(100, max(0, (all_metrics['var'] / abs(all_metrics['portfolio_mean'])) * 100)) if all_metrics['portfolio_mean'] != 0 else 50
-    confidence = 88.52  # Basé sur la performance du modèle CardioSense
+    # Calculer un score de risque global (0-100) à partir du VaR journalier sélectionné
+    risk_score = float(np.clip(abs(selected_var.var_pct) * 2000, 0, 100))
+    confidence = params['confidence'] * 100
     
     # Afficher la jauge de risque principale
     col1, col2 = st.columns([1, 2])
@@ -786,15 +796,16 @@ def main():
         
         # Ajouter des statistiques descriptives
         st.markdown("### Statistiques Descriptives")
+        moments = all_metrics['moments']
         col1, col2, col3, col4 = st.columns(4)
         with col1:
-            st.metric("Moyenne", f"{all_metrics['portfolio_mean']:.4f}")
+            st.metric("Moyenne", f"{moments['mean']:.4f}")
         with col2:
-            st.metric("Écart-type", f"{all_metrics['portfolio_std']:.4f}")
+            st.metric("Écart-type", f"{moments['std']:.4f}")
         with col3:
-            st.metric("Skewness", f"{all_metrics['skewness']:.4f}")
+            st.metric("Skewness", f"{moments['skewness']:.4f}")
         with col4:
-            st.metric("Kurtosis", f"{all_metrics['kurtosis']:.4f}")
+            st.metric("Excess Kurtosis", f"{moments['excess_kurtosis']:.4f}")
     
     with tab2:
         st.markdown("### Volatilité Dynamique (GARCH)")
@@ -803,13 +814,14 @@ def main():
         
         # Ajouter des métriques GARCH
         st.markdown("### Paramètres GARCH")
+        garch_model = all_metrics['garch']
         col1, col2, col3 = st.columns(3)
         with col1:
-            st.metric("ω (Constante)", f"{all_metrics['garch'].params['omega']:.6f}")
+            st.metric("ω (Constante)", f"{garch_model.omega:.6f}")
         with col2:
-            st.metric("α (ARCH)", f"{all_metrics['garch'].params['alpha']:.4f}")
+            st.metric("α (ARCH)", f"{garch_model.alpha:.4f}")
         with col3:
-            st.metric("β (GARCH)", f"{all_metrics['garch'].params['beta']:.4f}")
+            st.metric("β (GARCH)", f"{garch_model.beta:.4f}")
     
     with tab3:
         st.markdown("### Backtest & Validation")
@@ -818,15 +830,17 @@ def main():
         
         # Ajouter des métriques de backtest
         st.markdown("### Métriques de Validation")
+        backtest_model = all_metrics['backtest']
+        n_violations = int(round(backtest_model.violation_rate * len(portfolio_returns)))
         col1, col2, col3, col4 = st.columns(4)
         with col1:
-            st.metric("Violations", f"{all_metrics['backtest'].violations}")
+            st.metric("Violations", f"{n_violations}")
         with col2:
             st.metric("Taux attendu", f"{(1-params['confidence'])*100:.1f}%")
         with col3:
-            st.metric("Taux observé", f"{all_metrics['backtest'].violation_rate*100:.1f}%")
+            st.metric("Taux observé", f"{backtest_model.violation_rate*100:.1f}%")
         with col4:
-            st.metric("Kupiec p-value", f"{all_metrics['backtest'].kupiec_pvalue:.4f}")
+            st.metric("Kupiec p-value", f"{backtest_model.kupiec_p_value:.4f}")
     
     # Section Warnings (si présents)
     if hasattr(all_metrics, 'warnings') and all_metrics.get('warnings'):
@@ -838,16 +852,16 @@ def main():
     st.info(
         f"**Portefeuille** : {', '.join(tickers)} | Valeur : ${params['notional']:,.0f}\n"
         f"**Modèle VaR** : {params['model_type']} | Confiance : {int(params['confidence']*100)}%\n"
-        f"**VaR 1J** : {selected_var.var_pct*100:.2f}% (${selected_var.var_amount:,.0f})\n"
-        f"**CVaR** : {selected_var.cvar_pct*100:.2f}% (${selected_var.cvar_amount:,.0f})\n"
+        f"**VaR 1J** : {abs(selected_var.var_pct)*100:.2f}% (${selected_var.var_amount:,.0f})\n"
+        f"**CVaR** : {abs(selected_var.cvar_pct)*100:.2f}% (${selected_var.cvar_amount:,.0f})\n"
         f"**Volatilité** : {all_metrics['garch'].current_annual_vol*100:.1f}% annualisée\n"
-        f"**Backtest** : {backtest.basel_zone} (taux violation : {backtest.violation_rate*100:.2f}%)"
+        f"**Backtest** : {all_metrics['backtest'].basel_zone} (taux violation : {all_metrics['backtest'].violation_rate*100:.2f}%)"
     )
     
     # Professional Footer
     st.markdown("---")
     st.markdown("""
-    <div style="text-align: center; padding: 20px; background-color: #f8f9fa; border-radius: 8px; margin-top: 30px;">
+    <div style="text-align: center; padding: 20px; background-color: #fbf6ea; border-radius: 8px; margin-top: 30px;">
         <p style="margin: 0; color: #495057; font-size: 0.9rem;">
             <b>FinSight Quantitative Risk Engine</b> • R&D Grade System • v2.0
         </p>

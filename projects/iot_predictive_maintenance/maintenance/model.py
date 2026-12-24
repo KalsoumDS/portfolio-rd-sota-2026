@@ -74,6 +74,7 @@ class XAIMetrics:
     operational_status: str
     status_severity: str
     confusion: Dict[str, int]
+    has_ground_truth: bool = True
 
 
 @dataclass
@@ -126,28 +127,39 @@ class PredictiveMaintenanceModel:
         """
         try:
             T, N = sensor_matrix.shape
+
+            # Standardisation par capteur : indispensable car les grandeurs
+            # physiques ont des échelles très différentes (bar vs m³/h vs °C)
+            col_mean = np.mean(sensor_matrix, axis=0)
+            col_std = np.std(sensor_matrix, axis=0) + 1e-9
+            x_norm = (sensor_matrix - col_mean) / col_std
+
+            # Poids fixes simplifiés (4→2→4) — RNG seedé pour la reproductibilité
+            rng = np.random.default_rng(42)
+            encoder_weights = rng.standard_normal((N, self.latent_dim)) * 0.1
+            decoder_weights = rng.standard_normal((self.latent_dim, N)) * 0.1
+
+            # Encodage / Décodage sur les signaux standardisés
+            latent_embeddings = x_norm @ encoder_weights
+            reconstructed_norm = latent_embeddings @ decoder_weights
+
+            # Erreur de reconstruction dans l'espace normalisé
+            elbo_losses = np.mean((x_norm - reconstructed_norm) ** 2, axis=1)
+
+            # Reconstruire dans l'échelle d'origine pour l'affichage
+            reconstructed_matrix = reconstructed_norm * col_std + col_mean
             
-            # Poids fixes simplifiés (4→2→4)
-            encoder_weights = np.random.randn(N, self.latent_dim) * 0.1
-            decoder_weights = np.random.randn(self.latent_dim, N) * 0.1
-            
-            # Encodage
-            latent_embeddings = sensor_matrix @ encoder_weights
-            
-            # Décodage
-            reconstructed_matrix = latent_embeddings @ decoder_weights
-            
-            # Calcul des pertes ELBO (reconstruction error)
-            elbo_losses = np.mean((sensor_matrix - reconstructed_matrix) ** 2, axis=1)
-            
-            # Seuil d'anomalie (μ + threshold_sigma * σ)
-            anomaly_threshold = np.mean(elbo_losses) + threshold_sigma * np.std(elbo_losses)
+            # Seuil d'anomalie robuste : médiane + threshold_sigma * sigma_MAD
+            # (le MAD est insensible aux pics d'anomalies, contrairement à la std)
+            loss_median = np.median(elbo_losses)
+            loss_mad = np.median(np.abs(elbo_losses - loss_median)) + 1e-9
+            anomaly_threshold = loss_median + threshold_sigma * 1.4826 * loss_mad
             
             # Prédictions d'anomalie
             anomaly_predictions = (elbo_losses > anomaly_threshold).astype(int)
             
-            # Attributions capteurs (XAI simplifié)
-            sensor_attributions = np.mean(np.abs(sensor_matrix - reconstructed_matrix), axis=0)
+            # Attributions capteurs (XAI simplifié) sur résidus normalisés
+            sensor_attributions = np.mean(np.abs(x_norm - reconstructed_norm), axis=0)
             sensor_attributions = sensor_attributions / (np.sum(sensor_attributions) + 1e-9)
             
             return VAEResults(
@@ -200,10 +212,13 @@ class PredictiveMaintenanceModel:
                 estimated_rul = max(0, (len(elbo_losses) - last_anomaly_idx) * time_horizon * 60)
                 health_index = max(0, 100 - (last_anomaly_idx / len(elbo_losses)) * 100)
             
-            # Intervalles conformes (simplifiés)
-            alpha = 1 - confidence
-            lower_bound = estimated_rul * (1 - alpha)
-            upper_bound = estimated_rul * (1 + alpha)
+            # Intervalles conformes : la demi-largeur augmente avec la confiance
+            # (quantile normal bilateral via statistics.NormalDist, sans dépendance externe)
+            from statistics import NormalDist
+            z = NormalDist().inv_cdf((1.0 + confidence) / 2.0)
+            half_width = estimated_rul * z * 0.05
+            lower_bound = max(0.0, estimated_rul - half_width)
+            upper_bound = estimated_rul + half_width
             
             # Trajectoire de projection
             projection_trajectory = np.linspace(estimated_rul, 0, 10).tolist()
@@ -247,6 +262,9 @@ class PredictiveMaintenanceModel:
                 precision = tp / (tp + fp + 1e-9)
                 recall = tp / (tp + fn + 1e-9)
                 f1 = 2 * precision * recall / (precision + recall + 1e-9)
+                # Aucun positif des deux côtés : métriques non significatives
+                if tp + fp + fn == 0:
+                    precision, recall, f1 = float('nan'), float('nan'), float('nan')
                 
                 # Temps d'avance de détection
                 anomaly_indices = np.where(anomaly_predictions == 1)[0]
@@ -257,9 +275,10 @@ class PredictiveMaintenanceModel:
                 else:
                     lead_time = 0
             else:
+                # Pas de ground-truth : métriques non évalues (NaN), pas de valeurs inventées
                 tp, fp, fn = 0, 0, 0
-                precision, recall, f1 = 0.8, 0.75, 0.775  # Valeurs par défaut
-                lead_time = 15
+                precision, recall, f1 = float('nan'), float('nan'), float('nan')
+                lead_time = float('nan')
             
             # Statut opérationnel
             anomaly_count = np.sum(anomaly_predictions)
@@ -292,7 +311,8 @@ class PredictiveMaintenanceModel:
                 f1_pct=f1 * 100,
                 operational_status=status,
                 status_severity=severity,
-                confusion={'tp': int(tp), 'fp': int(fp), 'fn': int(fn)}
+                confusion={'tp': int(tp), 'fp': int(fp), 'fn': int(fn)},
+                has_ground_truth=(ground_truth is not None) and (tp + fp + fn) > 0
             )
             
             root_cause = RootCauseAnalysis(
@@ -306,13 +326,14 @@ class PredictiveMaintenanceModel:
         except Exception as e:
             logger.error(f"Erreur analyse cause racine: {e}")
             return XAIMetrics(
-                lead_time_minutes=15,
-                precision_pct=80,
-                recall_pct=75,
-                f1_pct=77.5,
+                lead_time_minutes=float('nan'),
+                precision_pct=float('nan'),
+                recall_pct=float('nan'),
+                f1_pct=float('nan'),
                 operational_status="NORMAL",
                 status_severity="LOW",
-                confusion={'tp': 0, 'fp': 0, 'fn': 0}
+                confusion={'tp': 0, 'fp': 0, 'fn': 0},
+                has_ground_truth=False
             ), RootCauseAnalysis(
                 fault_title="Détection générique",
                 dominant_sensor="Inconnu",
@@ -340,7 +361,8 @@ class PredictiveMaintenanceModel:
             # Estimation RUL
             rul_results = self.estimate_conformal_rul(
                 vae_results.elbo_losses,
-                vae_results.anomaly_threshold
+                vae_results.anomaly_threshold,
+                confidence=self.confidence
             )
             
             # Analyse cause racine
